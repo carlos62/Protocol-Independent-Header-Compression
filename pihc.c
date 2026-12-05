@@ -192,7 +192,7 @@ int PIC(status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t 
             } ; \
         } while(0) 
 #define write_selector(a) do { \
-            temp_buffer[cur_selector_pos] = (((a)&7)<<5 | (reg_cnt&0x1F)) ; \
+            temp_buffer[cur_selector_pos] = (uint8_t)(((a)&7)<<5 | (reg_cnt&0x1F)) ; \
             if ((a) > 0) { \
                 block_selector_pos = -1; \
                 block_start_pos = -1; \
@@ -291,7 +291,7 @@ int PIC(status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t 
                 lenght_byte ++ ;
             } ;
             payload_start = pos ;
-            temp_buffer[lenght_byte_pos] = lenght_byte ;
+            temp_buffer[lenght_byte_pos] = (uint8_t)lenght_byte ;
             true_buffer_used = temp_buffer_used ;
         } else {
             temp_buffer[temp_buffer_used++] = 0x00 ;
@@ -305,7 +305,7 @@ int PIC(status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t 
                 return -3 ;
             } ;
             best_result_length = temp_buffer_used ;
-            memcpy(ausgabe, &temp_buffer, true_buffer_used);
+            memcpy(ausgabe, &temp_buffer, (size_t)true_buffer_used);
             best_buffer_used = true_buffer_used ;
             best_payload_start = payload_start ;
         } ;
@@ -317,7 +317,7 @@ int PIC(status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t 
         if ((size_t)result_length > max_speicher) { // Prüfen, ob genug Platz im Ausgabepuffer vorhanden ist
             return -2 ;
         } ;
-        memcpy(&(ausgabe[best_buffer_used]), &(eingabe[best_payload_start]), payload_length);
+        memcpy(&(ausgabe[best_buffer_used]), &(eingabe[best_payload_start]), (size_t)payload_length);
         return result_length ;
     } else {
         return best_buffer_used ; // best_result_length ;
@@ -440,7 +440,7 @@ int PID(status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t 
                     if (payload_length < 0) return -2 ;
                     if (payload_length > 0) {
                         if ((size_t)(out + payload_length) > max_speicher) return -1 ;
-                        memcpy(&(ausgabe[out]), &(eingabe[pos]), payload_length);
+                        memcpy(&(ausgabe[out]), &(eingabe[pos]), (size_t)payload_length);
                         pos += payload_length ;
                         out += payload_length ;
                     } ;
@@ -486,12 +486,12 @@ void StatusUpdate(status_p Status, uint8_p datensatz, int anzahl) {
     int kopier_len = (anzahl > maxheaderlen) ? maxheaderlen : anzahl;
 
     if (kopier_len > 0) {
-        memcpy(Status->lines[Status->index], datensatz, kopier_len);
+        memcpy(Status->lines[Status->index], datensatz, (size_t)kopier_len);
     }
 
     // 3. Restlichen Platz der Zeile mit 0 auffüllen
     if (kopier_len < maxheaderlen) {
-        memset(&Status->lines[Status->index][kopier_len], 0, maxheaderlen - kopier_len);
+        memset(&Status->lines[Status->index][kopier_len], 0, (size_t)(maxheaderlen - kopier_len));
     }
 
     // 4. Index reihum weitersetzen (nach maxindex kommt wieder 0)
