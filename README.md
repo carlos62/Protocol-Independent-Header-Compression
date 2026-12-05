@@ -1,6 +1,6 @@
 # PIhC – Protocol Independent Header Compression
 
-**PIhC** is a lightweight, zero-allocation C11 library for lossless, protocol-independent compression of network packet headers. Designed for bandwidth-constrained links (such as LoRaLAN, serial tunnels, VPNs, and embedded microcontrollers like the ESP32), PIhC compresses arbitrary packet headers without requiring protocol-specific parsers for Ethernet, VLAN, STP, Appletalk, IPv4, IPv6, OSPF, PIM, TCP, UDP, or ICMP.
+**PIhC** is a lightweight, zero-allocation C11 library for lossless, protocol-independent compression of network packet headers. Designed for bandwidth-constrained links (such as LoRaLAN, serial tunnels, VPNs, and embedded microcontrollers like the ESP32), PIhC compresses arbitrary packet headers without requiring protocol-specific parsers for Ethernet, VLAN, STP, ARP, Appletalk, IPv4, IPv6, OSPF, PIM, TCP, UDP, IGMP, ICMP ……… what ever else.
 
 ---
 
