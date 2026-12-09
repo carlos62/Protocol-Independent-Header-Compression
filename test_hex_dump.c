@@ -43,7 +43,7 @@
 static volatile sig_atomic_t keep_running = 1;
 void handle_sigint(int sig) { (void)sig; keep_running = 0; }
 
-void build_consensus_for_dump(status_cp Status, uint8_t first_byte, bool consensus_ok[maxheaderlen]) {
+void build_consensus_for_dump(PIhC_status_cp Status, uint8_t first_byte, bool consensus_ok[maxheaderlen]) {
     int best_level = (first_byte & 0xC0) >> 6;
     int best_index = first_byte & 0x3F;
     uint8_cp referenz_ptr = &Status->lines[best_index][0];
@@ -77,7 +77,7 @@ void build_consensus_for_dump(status_cp Status, uint8_t first_byte, bool consens
     }
 }
 
-void print_colored_compressed(FILE *out_fp, status_cp Status, const uint8_t *comp, int c_len) {
+void print_colored_compressed(FILE *out_fp, PIhC_status_cp Status, const uint8_t *comp, int c_len) {
     if (c_len <= 0) return;
     bool consensus_ok[maxheaderlen];
     build_consensus_for_dump(Status, comp[0], consensus_ok);
@@ -145,8 +145,8 @@ int main(int argc, char *argv[]) {
         if (!out_fp) { perror("Ausgabedatei"); if (in_fp != stdin) fclose(in_fp); return 1; }
     }
     fprintf(out_fp, "PIhC: " COL_MODE "Mode|Idx " COL_RESET COL_SELECTOR "Sel " COL_RESET COL_SPECIAL "00/FF " COL_RESET COL_REG_DATA "Reg " COL_RESET COL_IRREG_DATA "Irreg " COL_RESET COL_PAYLOAD "Pay " COL_RESET COL_ERR_BG "Err" COL_RESET "\n");
-    status_t status;
-    StatusReset(&status);
+    PIhC_status_t status;
+    PIhC_StatusReset(&status);
     char line_buf[16384];
     uint8_t orig_pkt[4096], comp_pkt[4150], decomp_pkt[4096];
     long paket_nr = 0, fehler_pakete = 0;
@@ -158,14 +158,14 @@ int main(int argc, char *argv[]) {
         fprintf(out_fp, "#%ld  IN(%d):", paket_nr, orig_len);
         for (int i = 0; i < orig_len; i++) fprintf(out_fp, "%02X", orig_pkt[i]);
         fprintf(out_fp, "\n");
-        int comp_len = PIC(&status, orig_pkt, orig_len, comp_pkt, sizeof(comp_pkt));
+        int comp_len = PIhC_Compress(&status, orig_pkt, orig_len, comp_pkt, sizeof(comp_pkt));
         if (comp_len < 0) { fprintf(out_fp, COL_ERR_BG "PIC_ERR:%d" COL_RESET "\n", comp_len); fehler_pakete++; continue; }
         gesamt_orig_bytes += orig_len;
         gesamt_comp_bytes += comp_len;
         fprintf(out_fp, "#%ld CMP(%d,%+d):", paket_nr, comp_len, comp_len - orig_len);
         print_colored_compressed(out_fp, &status, comp_pkt, comp_len);
         memset(decomp_pkt, 0, sizeof(decomp_pkt));
-        int decomp_len = PID(&status, comp_pkt, comp_len, decomp_pkt, sizeof(decomp_pkt));
+        int decomp_len = PIhC_Decompress(&status, comp_pkt, comp_len, decomp_pkt, sizeof(decomp_pkt));
         fprintf(out_fp, "#%ld OUT(%d):", paket_nr, decomp_len);
         bool hat_fehler = (decomp_len != orig_len);
         int max_cmp = (decomp_len > orig_len) ? decomp_len : orig_len;
@@ -176,7 +176,7 @@ int main(int argc, char *argv[]) {
         }
         if (hat_fehler) { fprintf(out_fp, COL_ERR_BG "[ERR:%d]" COL_RESET "\n", decomp_len); fehler_pakete++; }
         else fprintf(out_fp, COL_OK "[OK]" COL_RESET "\n");
-        StatusUpdate(&status, orig_pkt, orig_len);
+        PIhC_StatusUpdate(&status, orig_pkt, orig_len);
     }
     if (in_fp != stdin) fclose(in_fp);
     fprintf(out_fp, "--- Pkts:%ld Err:%ld", paket_nr, fehler_pakete);

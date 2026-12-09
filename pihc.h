@@ -31,25 +31,31 @@
 #define maxindex 63
 
 
+#ifndef HCHS_types
+#define HCHS_types
 typedef uint8_t* uint8_p;
 typedef const uint8_t* uint8_cp;
+#endif
+
 typedef struct {
             int index;
             uint8_t lines [maxindex + 1][maxheaderlen]; // Strings -> char
-       } status_t;
-typedef status_t* status_p ;
-typedef const status_t* status_cp ;
+       } PIhC_status_t;
+typedef PIhC_status_t* PIhC_status_p ;
+typedef const PIhC_status_t* PIhC_status_cp ;
 
-int PIC(status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t max_speicher);
+int PIhC_Compress(PIhC_status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t max_speicher);
+
+int PIhC_sys_Compress(PIhC_status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t max_speicher , size_t *Headersize ); // Process without Body
+
+int PIhC_Decompress(PIhC_status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t max_speicher);
+
+int PIhC_sys_Decompress (PIhC_status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t max_speicher , size_t *Headersize ); // Process without Body 
 
 
-int PID(status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t max_speicher);
+void PIhC_StatusUpdate ( PIhC_status_p Status , uint8_p datensatz, int anzahl ) ;
 
-
-
-void StatusUpdate ( status_p Status , uint8_p datensatz, int anzahl ) ;
-
-void StatusReset  ( status_p Status ) ;
+void PIhC_StatusReset  ( PIhC_status_p Status ) ;
 
 #endif // PIHC_H
 

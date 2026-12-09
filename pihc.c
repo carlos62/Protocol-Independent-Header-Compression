@@ -27,7 +27,7 @@
 
 
 
-int PIC(status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t max_speicher) {
+int internal_PIhC_Compress(PIhC_status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t max_speicher, bool copybody, size_t *Headersize) {
     // Vermeidet "unused parameter"-Warnungen beim Kompilieren
     
     if (anzahl <= 0) return -6 ; // Leere Packte was soll der Hoax 
@@ -310,7 +310,8 @@ int PIC(status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t 
             best_payload_start = payload_start ;
         } ;
     } ;
-    if (best_payload_start < anzahl)
+    *Headersize = best_payload_start ; // im Ausgangspuffer ;
+    if ((best_payload_start < anzahl) && copybody)
     {
         int payload_length = anzahl-best_payload_start ;
         int result_length = best_buffer_used + payload_length ;
@@ -320,11 +321,22 @@ int PIC(status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t 
         memcpy(&(ausgabe[best_buffer_used]), &(eingabe[best_payload_start]), (size_t)payload_length);
         return result_length ;
     } else {
-        return best_buffer_used ; // best_result_length ;
+        
+        return best_buffer_used ; 
     } ;
 }
 
-int PID(status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t max_speicher) {
+int PIhC_Compress(PIhC_status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t max_speicher) {
+    size_t Headersize ;
+    return internal_PIhC_Compress(Status, eingabe, anzahl, ausgabe, max_speicher, true, &Headersize) ;
+}
+
+int PIhC_sys_Compress(PIhC_status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t max_speicher, size_t *Headersize ) { // Process without Body
+    return internal_PIhC_Compress(Status, eingabe, anzahl, ausgabe, max_speicher, false, Headersize) ;
+}
+
+
+int internal_PIhC_Decompress(PIhC_status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t max_speicher, bool copybody, size_t *Headersize) {
 
     if (anzahl <= 2) return -6 ; // Keine Daten was soll der Hoax 
 
@@ -436,9 +448,10 @@ int PID(status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t 
                 } ; /* fall through */
             case 0x00 :
                 {
+                    *Headersize = (size_t)(pos) ;
                     int payload_length = anzahl - pos ;
                     if (payload_length < 0) return -2 ;
-                    if (payload_length > 0) {
+                    if ((payload_length > 0) && copybody) {
                         if ((size_t)(out + payload_length) > max_speicher) return -1 ;
                         memcpy(&(ausgabe[out]), &(eingabe[pos]), (size_t)payload_length);
                         pos += payload_length ;
@@ -471,8 +484,20 @@ int PID(status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t 
     return -3 ;
 } ;
 
+int PIhC_Decompress(PIhC_status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t max_speicher) {
+    size_t Headersize ;
+    return internal_PIhC_Decompress(Status, eingabe, anzahl, ausgabe, max_speicher, true, &Headersize) ;
+}
 
-void StatusUpdate(status_p Status, uint8_p datensatz, int anzahl) {
+int PIhC_sys_Decompress(PIhC_status_cp Status, uint8_cp eingabe, int anzahl, uint8_p ausgabe, size_t max_speicher, size_t *Headersize ) { // Process without Body
+    return internal_PIhC_Decompress(Status, eingabe, anzahl, ausgabe, max_speicher, false, Headersize) ;
+}
+
+
+
+
+
+void PIhC_StatusUpdate(PIhC_status_p Status, uint8_p datensatz, int anzahl) {
     if (Status == NULL || datensatz == NULL || anzahl < 0) {
         return;
     }
@@ -502,8 +527,8 @@ void StatusUpdate(status_p Status, uint8_p datensatz, int anzahl) {
 }
 
 
-void StatusReset(status_p Status) {
+void PIhC_StatusReset(PIhC_status_p Status) {
     if (Status == NULL) return;
-    memset(Status, 0, sizeof(status_t));
+    memset(Status, 0, sizeof(PIhC_status_t));
 }
 
